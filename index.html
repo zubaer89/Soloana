@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="bn">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soloana Super Shop</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;800&family=Hind+Siliguri:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<header><div class="wrap top"><div class="logo">ষোলোআনা<small>Soloana Super Shop</small></div>
+<input id="q" type="search" placeholder="পণ্য খুঁজুন: চাল, ilish, তেল…" aria-label="পণ্য খুঁজুন"><button id="open">ব্যাগ <span id="cnt">০</span> · <span id="sum">৳০</span></button></div></header>
+<main class="wrap">
+<section class="hero"><h1>বাজারের ফর্দ, ষোলো আনা পূরণ</h1><p>চাল থেকে সাবান, ২৩০টি পণ্য এক দোকানে।</p></section>
+<nav class="chips" id="chips"></nav>
+<div class="bar"><span id="found"></span><select id="sort" aria-label="সাজান"><option value="">সাধারণ ক্রম</option><option value="1">কম দাম আগে</option><option value="-1">বেশি দাম আগে</option></select></div>
+<div class="grid" id="grid"></div></main>
+<footer><div class="wrap">দাম নমুনা হিসেবে দেওয়া; বাজার অনুযায়ী বদলায়। যে পণ্যের ফটো যোগ করা হয়নি, সেখানে আঁকা ছবি দেখায়। এটি ডেমো সাইট, অর্ডার নিজে থেকে দোকানে পৌঁছায় না।</div></footer>
+<dialog id="dlg"></dialog>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="cy"><stop offset="0" stop-color="#000" stop-opacity=".32"/><stop offset=".28" stop-color="#fff" stop-opacity=".38"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>
+<radialGradient id="bl" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></radialGradient>
+</defs></svg>
+<script src="products.js"></script>
+<script src="app.js"></script>
