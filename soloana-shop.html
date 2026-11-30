@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="bn">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}</style>
+<title>Soloana Super Shop</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;800&family=Hind+Siliguri:wght@400;500;700&display=swap">
+<style>
+/* Layout: sticky search header, category chips, dense product grid, cart drawer */
+:root{--bg:#f6f8f3;--card:#fff;--fg:#17261d;--mut:#5d6b61;--line:#dde4d8;--brand:#0d5c3a;--on:#fff;--gold:#f2a81d;--shot:#eef2e9;--disp:'Baloo Da 2',sans-serif;--body:'Hind Siliguri',sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1712;--card:#18221c;--fg:#e8f0ea;--mut:#9db0a3;--line:#2b3a30;--brand:#3fae77;--on:#06130c;--shot:#dfe6da;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1712;--card:#18221c;--fg:#e8f0ea;--mut:#9db0a3;--line:#2b3a30;--brand:#3fae77;--on:#06130c;--shot:#dfe6da;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 var(--body)}
+.wrap{max-width:1180px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:10px}
+.logo{font:800 26px/1 var(--disp);color:var(--brand);margin-right:auto}.logo small{display:block;font:500 12px var(--body);color:var(--mut)}
+input,select,textarea{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-width:0}
+#q{flex:1 1 220px;order:3}@media(min-width:700px){#q{order:0;max-width:420px}}
+button{font:700 14px var(--body);border:0;border-radius:8px;padding:9px 14px;background:var(--brand);color:var(--on);cursor:pointer}
+button.alt{background:transparent;color:var(--fg);border:1px solid var(--line)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hero{padding-block:22px 6px}.hero h1{font:800 clamp(24px,4vw,38px)/1.25 var(--disp);margin:0;text-wrap:balance}.hero p{margin:4px 0;color:var(--mut)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-block:12px}.chips button{white-space:nowrap;background:var(--card);color:var(--fg);border:1px solid var(--line)}.chips button[aria-pressed=true]{background:var(--brand);color:var(--on)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px;padding-bottom:30px}
+.p{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.shot{background:var(--shot);aspect-ratio:1;cursor:pointer;border:0;padding:0;border-radius:0}.shot svg,.shot img{width:100%;height:100%;display:block;object-fit:cover}
+.info{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1}.info b{font-weight:500;flex:1}.info span{color:var(--mut);font-size:13px}
+.price{font:800 20px var(--disp);font-variant-numeric:tabular-nums}
+.qty{display:flex;align-items:center;justify-content:space-between;gap:6px}.qty button{padding:6px 14px}
+dialog{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:14px;width:min(460px,94vw);max-height:88vh;padding:18px}dialog::backdrop{background:#0008}
+.row{display:flex;align-items:center;gap:8px;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0}.row>div:first-child{flex:1;min-width:0}
+form{display:grid;gap:8px;margin-top:12px}textarea{width:100%}
+footer{border-top:1px solid var(--line);padding-block:18px;color:var(--mut);font-size:13px}
+</style>
+<header><div class="wrap top"><div class="logo">ষোলোআনা<small>Soloana Super Shop</small></div>
+<input id="q" type="search" placeholder="পণ্য খুঁজুন: চাল, ilish, তেল…" aria-label="পণ্য খুঁজুন"><button id="open">ব্যাগ <span id="cnt">০</span> · <span id="sum">৳০</span></button></div></header>
+<main class="wrap">
+<section class="hero"><h1>বাজারের ফর্দ, ষোলো আনা পূরণ</h1><p>চাল থেকে সাবান, ২৩০টি পণ্য এক দোকানে।</p></section>
+<nav class="chips" id="chips"></nav>
+<div class="bar"><span id="found"></span><select id="sort" aria-label="সাজান"><option value="">সাধারণ ক্রম</option><option value="1">কম দাম আগে</option><option value="-1">বেশি দাম আগে</option></select></div>
+<div class="grid" id="grid"></div></main>
+<footer><div class="wrap">দাম নমুনা হিসেবে দেওয়া; বাজার অনুযায়ী বদলায়। যে পণ্যের ফটো যোগ করা হয়নি, সেখানে আঁকা ছবি দেখায়। এটি ডেমো সাইট, অর্ডার নিজে থেকে দোকানে পৌঁছায় না।</div></footer>
+<dialog id="dlg"></dialog>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="cy"><stop offset="0" stop-color="#000" stop-opacity=".32"/><stop offset=".28" stop-color="#fff" stop-opacity=".38"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>
+<radialGradient id="bl" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></radialGradient>
+</defs></svg>
+<script>
+// নাম|ইংরেজি খোঁজার শব্দ|একক|দাম|আকার|রং
+const D={
+"চাল ও আটা":`মিনিকেট চাল|miniket rice|১ কেজি|85|sack|#c8872b
+মিনিকেট চাল|miniket rice|৫ কেজি|420|sack|#c8872b
+নাজিরশাইল চাল|nazirshail rice|১ কেজি|88|sack|#8a5a2b
+নাজিরশাইল চাল|nazirshail rice|৫ কেজি|435|sack|#8a5a2b
+বিআর-২৮ চাল|br28 rice|১ কেজি|62|sack|#5b7f3a
+মোটা স্বর্ণা চাল|swarna rice|১ কেজি|52|sack|#7a6a45
+পোলাওয়ের চাল (প্যাকেট)|polao chinigura|১ কেজি|230|sack|#8c2f39
+বাসমতি চাল|basmati rice|১ কেজি|340|sack|#27496d
+লাল চাল|red rice|১ কেজি|90|sack|#a4452f
+আতপ চাল|atap rice|১ কেজি|70|sack|#b08a3e
+আটা|atta flour|২ কেজি|140|sack|#d29a2e
+লাল আটা|brown atta|২ কেজি|160|sack|#8b5e34
+ময়দা|maida flour|২ কেজি|170|sack|#2f6f9f
+সুজি|suji semolina|৫০০ গ্রাম|45|sack|#c9692c
+বেসন|besan|৫০০ গ্রাম|75|sack|#d6a419
+চিঁড়া|chira|১ কেজি|90|sack|#6d8f4e
+মুড়ি|muri puffed rice|৫০০ গ্রাম|60|sack|#c0473b
+খই|khoi|২৫০ গ্রাম|50|sack|#9a7bb0
+চালের গুঁড়া|rice flour|১ কেজি|90|sack|#4a8a8c
+সাগুদানা|sagu|৫০০ গ্রাম|80|sack|#5d7ea8`,
+"ডাল, তেল ও চিনি":`দেশি মসুর ডাল|masur dal|১ কেজি|145|sack|#d9662b
+মোটা মসুর ডাল|masur dal|১ কেজি|90|sack|#c75b24
+সোনা মুগ ডাল|mug dal|১ কেজি|170|sack|#d4a017
+মোটা মুগ ডাল|mug dal|১ কেজি|140|sack|#b8901a
+খেসারি ডাল|khesari|১ কেজি|85|sack|#a88b3d
+বুটের ডাল|boot dal|১ কেজি|120|sack|#c98a16
+ছোলা|chola chickpea|১ কেজি|120|sack|#9c6b30
+মাষকলাই ডাল|mashkalai|১ কেজি|200|sack|#4f5d4a
+ডাবলি|dabli peas|১ কেজি|75|sack|#7c9a3c
+সয়াবিন তেল|soybean oil|১ লিটার|207|bottle|#e8b319
+সয়াবিন তেল|soybean oil|২ লিটার|414|bottle|#e8b319
+সয়াবিন তেল|soybean oil|৫ লিটার|1015|bottle|#e8b319
+সরিষার তেল|mustard oil|১ লিটার|260|bottle|#b98307
+সরিষার তেল|mustard oil|৫০০ মিলি|135|bottle|#b98307
+রাইস ব্র্যান অয়েল|rice bran oil|১ লিটার|220|bottle|#d89b2b
+সূর্যমুখী তেল|sunflower oil|১ লিটার|390|bottle|#f1c40f
+অলিভ অয়েল|olive oil|২৫০ মিলি|420|bottle|#6b7f1e
+চিনি|sugar chini|১ কেজি|110|sack|#5a8fc2
+আখের গুড়|gur molasses|১ কেজি|180|jar|#8a4b16
+আয়োডিন লবণ|salt lobon|১ কেজি|42|sack|#2d74b5`,
+"মসলা":`হলুদ গুঁড়া|holud turmeric|২০০ গ্রাম|95|sack|#e0a100
+মরিচ গুঁড়া|morich chili powder|২০০ গ্রাম|120|sack|#b9261c
+ধনিয়া গুঁড়া|dhonia coriander|২০০ গ্রাম|75|sack|#6f7d2c
+জিরা গুঁড়া|jira cumin|১০০ গ্রাম|95|sack|#7b5a2e
+আস্ত জিরা|jira cumin|১০০ গ্রাম|65|jar|#8a6a35
+এলাচ|elach cardamom|৫০ গ্রাম|270|jar|#6e8b3d
+দারুচিনি|darchini cinnamon|১০০ গ্রাম|50|jar|#8b4a25
+লবঙ্গ|lobongo clove|৫০ গ্রাম|78|jar|#5a3423
+কালো গোলমরিচ|black pepper|১০০ গ্রাম|130|jar|#33302c
+তেজপাতা|tejpata bay leaf|৫০ গ্রাম|20|sack|#5c7a3a
+পাঁচফোড়ন|pach foron|১০০ গ্রাম|35|sack|#7d5130
+সরিষা দানা|mustard seed|২০০ গ্রাম|45|sack|#a67c00
+মেথি|methi|১০০ গ্রাম|25|sack|#b58a2b
+কালোজিরা|kalojira|১০০ গ্রাম|50|jar|#222222
+গরম মসলা|garam masala|৫০ গ্রাম|90|box|#7a2e1d
+বিরিয়ানি মসলা|biryani masala|৪০ গ্রাম|60|box|#a8321f
+গরুর মাংসের মসলা|beef masala|১০০ গ্রাম|75|box|#8e2b1a
+মুরগির মসলা|chicken masala|১০০ গ্রাম|70|box|#c2571a
+মাছের মসলা|fish masala|১০০ গ্রাম|65|box|#1f6f78
+বিট লবণ|bit salt|১০০ গ্রাম|30|jar|#b5687a`,
+"সবজি":`পুরনো আলু|alu potato|১ কেজি|25|round|#c9a066
+নতুন আলু|notun alu|১ কেজি|120|round|#dcbb85
+দেশি পেঁয়াজ|peyaj onion|১ কেজি|55|onion|#a8446a
+দেশি রসুন|rosun garlic|১ কেজি|120|onion|#e9e2d3
+চায়না আদা|ada ginger|১ কেজি|130|ginger|#c8a165
+কাঁচা মরিচ|kacha morich chili|২৫০ গ্রাম|25|chili|#3f8f2f
+দেশি টমেটো|tomato|১ কেজি|150|round|#d6382a
+লম্বা বেগুন|begun brinjal|১ কেজি|90|long|#5b2a6e
+শিম|shim beans|১ কেজি|110|chili|#6aa23a
+দেশি গাজর|gajor carrot|১ কেজি|100|carrot|#e8701a
+শসা|shosha cucumber|১ কেজি|80|long|#4f8a35
+করলা|korola|১ কেজি|100|long|#3d7a2c
+ঢ্যাঁড়স|dherosh okra|১ কেজি|90|chili|#5f9438
+পটল|potol|১ কেজি|90|long|#79a84a
+কাঁচা পেঁপে|pepe papaya|১ কেজি|40|long|#8fae45
+মিষ্টি কুমড়া|misti kumra pumpkin|১ কেজি|50|pumpkin|#d98a24
+লাউ|lau gourd|১টি|80|long|#9cbc5a
+ফুলকপি|fulkopi cauliflower|১টি|60|cauli|#f1ead2
+বাঁধাকপি|badhakopi cabbage|১টি|60|cabbage|#a8cc7a
+ধনেপাতা|dhonepata|২৫০ গ্রাম|40|leaf|#3e8b34`,
+"মাছ, মাংস ও ডিম":`ইলিশ মাছ (মাঝারি)|ilish hilsa|১ কেজি|1800|fish|#b8c4cc
+রুই মাছ|rui fish|১ কেজি|450|fish|#8d9aa0
+কাতল মাছ|katla fish|১ কেজি|420|fish|#6f7f86
+তেলাপিয়া|tilapia|১ কেজি|225|fish|#7d8a78
+পাঙাশ|pangas|১ কেজি|190|fish|#9aa4ad
+চাষের কই|koi fish|১ কেজি|240|fish|#7a7a45
+পাবদা|pabda|১ কেজি|500|fish|#a9b0a4
+শিং মাছ|shing fish|১ কেজি|600|fish|#6b5848
+ছোট চিংড়ি|chingri shrimp|১ কেজি|700|shrimp|#e5896a
+গলদা চিংড়ি|golda prawn|১ কেজি|900|shrimp|#6d8fa8
+ব্রয়লার মুরগি|broiler chicken|১ কেজি|170|chicken|#f0c7a0
+সোনালি মুরগি|sonali chicken|১ কেজি|300|chicken|#e9b57e
+দেশি মুরগি|deshi chicken|১ কেজি|640|chicken|#d99a63
+গরুর মাংস|beef goru|১ কেজি|800|meat|#a82f2f
+খাসির মাংস|mutton khasi|১ কেজি|1250|meat|#b8454a
+গরুর কলিজা|kolija liver|৫০০ গ্রাম|400|meat|#6e2226
+লাল ডিম|egg dim|১ ডজন|130|egg|#c98c5a
+সাদা ডিম|egg dim|১ ডজন|120|egg|#f1ede4
+হাঁসের ডিম|duck egg|১ ডজন|205|egg|#d5ded4
+কোয়েলের ডিম|quail egg|১ ডজন|45|egg|#c9b48f`,
+"ফল":`সাগর কলা|kola banana|১ ডজন|120|banana|#e8c12e
+সবরি কলা|sobri banana|১ ডজন|140|banana|#d9b52a
+দেশি পেয়ারা|peyara guava|১ কেজি|100|round|#9fc04e
+পাকা পেঁপে|ripe papaya|১ কেজি|130|long|#e89a2c
+আপেল|apple|১ কেজি|340|apple|#c42b30
+সবুজ আপেল|green apple|১ কেজি|380|apple|#8ab52f
+কমলা|komola orange|১ কেজি|320|round|#ee8a14
+মাল্টা|malta|১ কেজি|300|round|#d8b52a
+আনার|anar pomegranate|১ কেজি|520|apple|#a81f45
+কালো আঙুর|grape angur|১ কেজি|550|grape|#4b2a5e
+সবুজ আঙুর|grape angur|১ কেজি|480|grape|#9dbb49
+আনারস|anarosh pineapple|১টি|60|pine|#d69a1e
+তরমুজ|tormuj watermelon|১ কেজি|70|pumpkin|#2f6b35
+ডাব|dab coconut|১টি|120|round|#5e8f32
+নারিকেল|narikel coconut|১টি|110|round|#7a5334
+লেবু|lebu lemon|১ হালি|40|round|#b9cc2c
+আমলকী|amloki|৫০০ গ্রাম|90|grape|#b5c95a
+বরই|boroi|১ কেজি|120|grape|#a7a83a
+খেজুর|khejur dates|৫০০ গ্রাম|280|box|#6b3d1f
+নাশপাতি|pear|১ কেজি|360|apple|#c5b23c`,
+"দুধ ও বেকারি":`তরল দুধ|milk dudh|৫০০ মিলি|55|box|#2f7fc1
+তরল দুধ|milk dudh|১ লিটার|105|box|#2f7fc1
+গুঁড়া দুধ|milk powder|৫০০ গ্রাম|460|box|#c23b33
+কনডেন্সড মিল্ক|condensed milk|৩৯০ গ্রাম|105|can|#2a5ea8
+মিষ্টি দই|doi yogurt|৫০০ গ্রাম|160|jar|#c9854a
+টক দই|tok doi|৫০০ গ্রাম|130|jar|#6fa3c4
+ঘি|ghee|২০০ গ্রাম|320|jar|#e2a514
+মাখন|butter|১০০ গ্রাম|145|box|#e8c23a
+চিজ স্লাইস|cheese|২০০ গ্রাম|350|box|#eaa21c
+পাউরুটি|bread pauruti|৪০০ গ্রাম|65|bread|#c88a3d
+বাদামি পাউরুটি|brown bread|৪০০ গ্রাম|90|bread|#8f5b2e
+বনরুটি|bun|৪টি|40|bread|#d79a45
+টোস্ট বিস্কুট|toast|৩৫০ গ্রাম|90|box|#b86a25
+নোনতা বিস্কুট|salt biscuit|২৫০ গ্রাম|70|box|#d0452f
+দুধ বিস্কুট|milk biscuit|২৫০ গ্রাম|75|box|#3b78b5
+চকলেট কুকিজ|cookies|২০০ গ্রাম|110|box|#5c3320
+কেক|cake|৩০০ গ্রাম|180|bread|#e0aa48
+সেমাই|semai|২০০ গ্রাম|45|box|#8d3f8f
+লাচ্ছা সেমাই|laccha semai|২০০ গ্রাম|60|box|#b0307a
+মধু|honey modhu|৫০০ গ্রাম|450|jar|#c7790f`,
+"পানীয় ও নাস্তা":`চা পাতা|tea cha|৪০০ গ্রাম|230|box|#9d2b22
+গ্রিন টি|green tea|২৫ ব্যাগ|150|box|#3f8f55
+ইনস্ট্যান্ট কফি|coffee|১০০ গ্রাম|420|jar|#4a2a1a
+পানির বোতল|water pani|১.৫ লিটার|35|bottle|#6fc3e8
+পানির বোতল|water pani|৫ লিটার|90|bottle|#6fc3e8
+কোলা|cola|১ লিটার|80|bottle|#4a1d14
+লেমন ড্রিংক|lemon drink|১ লিটার|80|bottle|#a6c935
+আমের জুস|mango juice|১ লিটার|140|box|#f0a31a
+লিচুর জুস|litchi juice|২৫০ মিলি|35|box|#d9577a
+অরেঞ্জ ড্রিংক পাউডার|orange drink|৫০০ গ্রাম|380|jar|#ee7d12
+ইনস্ট্যান্ট নুডলস|noodles|৮ প্যাক|160|box|#e0a51a
+স্টিক নুডলস|noodles|১৮০ গ্রাম|40|box|#c4482a
+পাস্তা|pasta|৪০০ গ্রাম|130|box|#2f6f4f
+চানাচুর|chanachur|৩০০ গ্রাম|110|sack|#c4321f
+আলুর চিপস|chips|১০০ গ্রাম|60|sack|#e0b017
+টমেটো সস|tomato sauce|৩৪০ গ্রাম|110|bottle|#b8221c
+চিলি সস|chili sauce|৩৪০ গ্রাম|115|bottle|#cf4a17
+আমের আচার|achar pickle|৪০০ গ্রাম|160|jar|#b0600f
+মিক্সড জ্যাম|jam|৫০০ গ্রাম|230|jar|#9e1f3c
+ওটস|oats|৫০০ গ্রাম|280|box|#a8763a`,
+"পরিচ্ছন্নতা":`ডিটারজেন্ট পাউডার|detergent|১ কেজি|190|sack|#1f67b1
+ডিটারজেন্ট পাউডার|detergent|৫০০ গ্রাম|100|sack|#1f67b1
+লিকুইড ডিটারজেন্ট|liquid detergent|১ লিটার|260|bottle|#5b3fa8
+কাপড় কাচার সাবান|laundry soap|১টি|30|bar|#d8a527
+বাসন ধোয়ার বার|dish bar|৩০০ গ্রাম|40|bar|#6aa82f
+বাসন ধোয়ার লিকুইড|dish liquid|৫০০ মিলি|120|bottle|#8cc02e
+ফ্লোর ক্লিনার|floor cleaner|১ লিটার|210|bottle|#1d9a8a
+টয়লেট ক্লিনার|toilet cleaner|৫০০ মিলি|110|bottle|#1f4fa8
+গ্লাস ক্লিনার|glass cleaner|৫০০ মিলি|130|bottle|#46a8d8
+ব্লিচিং পাউডার|bleaching|৫০০ গ্রাম|65|jar|#4a90a4
+মশার কয়েল|mosquito coil|১০টি|65|box|#2f6b3a
+মশা মারার স্প্রে|insect spray|৪৭৫ মিলি|380|can|#b03028
+এয়ার ফ্রেশনার|air freshener|৩০০ মিলি|290|can|#8a5ac2
+টয়লেট টিস্যু|tissue|৪ রোল|100|box|#5aa0c8
+ফেসিয়াল টিস্যু|facial tissue|১২০টি|75|box|#d37ca0
+কিচেন টাওয়েল|kitchen towel|২ রোল|120|box|#6f9a5a
+দিয়াশলাই|matches|১২ বাক্স|30|box|#c0392b
+মোমবাতি|candle|৬টি|60|box|#c9962b
+ময়লার ব্যাগ|garbage bag|৩০টি|90|sack|#3a3f44
+স্টিল স্ক্রাবার|scrubber|৩টি|45|sack|#7b8794`,
+"ব্যক্তিগত যত্ন":`বিউটি সাবান|soap shaban|১০০ গ্রাম|65|bar|#d96a8f
+অ্যান্টিসেপটিক সাবান|antiseptic soap|১২৫ গ্রাম|75|bar|#3a9a6a
+শ্যাম্পু|shampoo|৩৪০ মিলি|390|bottle|#2b2f77
+হারবাল শ্যাম্পু|herbal shampoo|১৮০ মিলি|220|bottle|#3f7d3a
+কন্ডিশনার|conditioner|১৮০ মিলি|280|bottle|#a05a9c
+নারিকেল তেল|coconut oil|২০০ মিলি|190|bottle|#2f8fb0
+টুথপেস্ট|toothpaste|১৪০ গ্রাম|140|tube|#d0342c
+হারবাল টুথপেস্ট|herbal toothpaste|১০০ গ্রাম|110|tube|#2e8b57
+টুথব্রাশ|toothbrush|১টি|55|box|#2878c8
+হ্যান্ডওয়াশ|handwash|২০০ মিলি|95|bottle|#e07a9a
+ফেসওয়াশ|facewash|১০০ মিলি|220|tube|#4aa3c0
+বডি লোশন|lotion|২০০ মিলি|290|bottle|#c98a9b
+পেট্রোলিয়াম জেলি|petroleum jelly|১০০ মিলি|120|jar|#4a78b8
+ট্যালকম পাউডার|talcum powder|১০০ গ্রাম|110|can|#d58bb0
+শেভিং ক্রিম|shaving cream|৭০ গ্রাম|95|tube|#27496d
+রেজর|razor|৫টি|100|box|#34495e
+স্যানিটারি ন্যাপকিন|napkin|১০টি|140|box|#b05090
+বেবি ডায়াপার|diaper|২০টি|520|sack|#4a9fd0
+হ্যান্ড স্যানিটাইজার|sanitizer|২০০ মিলি|150|bottle|#35a89a
+মেহেদি|mehedi henna|১টি|40|tube|#6b7a1f`,
+"কসমেটিকস":`লিপস্টিক (লাল)|lipstick|১টি|350|lip|#b3122e
+লিপস্টিক (ন্যুড)|lipstick nude|১টি|350|lip|#b5705c
+ম্যাট লিপস্টিক (গোলাপি)|matte lipstick|১টি|450|lip|#c8447a
+লিপ গ্লস|lip gloss|১টি|280|tube|#d9607e
+লিপ বাম|lip balm|১টি|150|lip|#e79aa6
+নেইল পলিশ (লাল)|nail polish|১০ মিলি|120|nail|#c0182f
+নেইল পলিশ (গোলাপি)|nail polish|১০ মিলি|120|nail|#e0699b
+নেইল পলিশ রিমুভার|remover|১০০ মিলি|90|bottle|#d782b0
+কাজল|kajol kajal|১টি|180|pencil|#222222
+আইলাইনার|eyeliner|১টি|250|pencil|#1d2a55
+মাসকারা|mascara|১টি|420|can|#4a2350
+আইশ্যাডো প্যালেট|eyeshadow|১টি|650|palette|#7a4a5e
+ফেস পাউডার|face powder compact|১২ গ্রাম|380|compact|#d9a37e
+ব্লাশ অন|blush|১টি|320|compact|#d96b72
+ফাউন্ডেশন|foundation|৩০ মিলি|650|bottle|#c9936c
+বিবি ক্রিম|bb cream|৩০ মিলি|390|tube|#c99a7a
+কমপ্যাক্ট প্রাইমার|primer|৩০ মিলি|550|tube|#8f7fb8
+সানস্ক্রিন|sunscreen spf|৫০ মিলি|550|tube|#e89a1c
+ফেস ক্রিম|face cream|৫০ গ্রাম|250|jar|#d78aa4
+নাইট ক্রিম|night cream|৫০ গ্রাম|450|jar|#4b4a8a
+কোল্ড ক্রিম|cold cream|১০০ মিলি|180|jar|#3f77b5
+অ্যালোভেরা জেল|aloe vera gel|১৫০ মিলি|280|jar|#4c9a52
+ফেস সিরাম|serum|৩০ মিলি|750|bottle|#c98a2e
+টোনার (গোলাপ জল)|toner rose water|১২০ মিলি|140|bottle|#d86f92
+ফেস মাস্ক|face mask|১টি|120|sack|#6aaeb0
+স্ক্রাব|scrub|১০০ গ্রাম|260|tube|#b5764a
+পারফিউম|perfume|৫০ মিলি|850|perfume|#c9a13b
+বডি স্প্রে|body spray|১৫০ মিলি|320|can|#27384f
+হেয়ার জেল|hair gel|১০০ মিলি|180|tube|#2584a8
+হেয়ার কালার|hair color|১ প্যাক|220|box|#5a2d1e`};
+
+const P=[],cats=Object.keys(D);
+cats.forEach(c=>D[c].split('\n').forEach(l=>{const [n,e,u,pr,s,col]=l.split('|');P.push({id:'p'+String(P.length+1).padStart(3,'0'),c,n,e,u,pr:+pr,s,col})}));
+
+const E=(x,y,rx,ry,f,x2='')=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${x2}/>`;
+const R=(x,y,w,h,r,f,x2='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${x2}/>`;
+const Q=(d,f,x2='')=>`<path d="${d}" fill="${f}" ${x2}/>`;
+const ball=(x,y,rx,ry,c,x2='')=>E(x,y,rx,ry,c,x2)+E(x,y,rx,ry,'url(#bl)',x2);
+const solid=(d,c,g='bl')=>Q(d,c)+Q(d,`url(#${g})`);
+const box=(x,y,w,h,r,c)=>R(x,y,w,h,r,c)+R(x,y,w,h,r,'url(#cy)');
+function label(p,y,w){const n=p.n.replace(/ \(.*\)/,''),fs=Math.min(15,w*1.7/Math.max(n.length,6));
+return R(100-w/2,y,w,40,4,'#fffdf6')+`<text x="100" y="${y+11}" text-anchor="middle" font-size="8" font-weight="700" fill="#0d5c3a">ষোলোআনা</text><text x="100" y="${y+26}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#222">${n}</text><text x="100" y="${y+36}" text-anchor="middle" font-size="8" fill="#555">${p.u}</text>`}
+function art(p){const c=p.col,s=p.s;let o=E(100,178,66,9,'#000','opacity=".14"');
+const at=(a,f)=>a.map(f).join('');
+if(s=='sack')o+=solid('M52 38 L148 38 Q142 60 156 100 Q164 150 152 174 Q100 182 48 174 Q36 150 44 100 Q58 60 52 38Z',c,'cy')+R(52,26,96,14,3,c)+Q('M56 33H144','none','stroke="#fff" stroke-width="2" stroke-dasharray="3 3" opacity=".7"')+label(p,88,86);
+else if(s=='bottle')o+=box(86,16,28,18,3,'#d33b2c')+solid('M88 32H112V46Q138 58 138 80V168Q138 178 126 178H74Q62 178 62 168V80Q62 58 88 46Z',c,'cy')+label(p,94,74);
+else if(s=='jar')o+=box(60,40,80,22,5,'#b9933f')+box(52,60,96,116,18,c)+label(p,100,84);
+else if(s=='can')o+=box(60,46,80,130,8,c)+E(100,46,40,9,'#cfd4d8')+E(100,46,30,6,'#a9b0b6')+label(p,92,76);
+else if(s=='box')o+=Q('M52 44L70 30H164L146 44Z',c)+Q('M52 44L70 30H164L146 44Z','#fff','opacity=".3"')+Q('M146 44L164 30V158L146 176Z',c)+Q('M146 44L164 30V158L146 176Z','#000','opacity=".3"')+R(52,44,94,132,2,c)+`<g transform="translate(-1 0)">${label(p,82,84)}</g>`+E(99,150,26,12,'#fff','opacity=".35"');
+else if(s=='tube')o+=solid('M46 62H154L134 156H66Z',c,'cy')+R(44,52,112,12,2,c)+box(78,154,44,24,4,'#eee')+label(p,86,72);
+else if(s=='bar')o+=R(36,78,128,82,22,c)+R(36,78,128,82,22,'url(#bl)')+label(p,98,80);
+else if(s=='round')o+=at([[68,108,36],[134,112,34],[100,142,38],[102,78,30]],([x,y,r])=>ball(x,y,r,r*.94,c)+E(x,y-r*.8,4,2,'#4d5a22'));
+else if(s=='apple')o+=at([[72,128,38],[132,130,36],[102,88,34]],([x,y,r])=>solid(`M${x} ${y-r*.75}C${x+r*1.3} ${y-r*1.3} ${x+r*1.3} ${y+r} ${x} ${y+r*.85}C${x-r*1.3} ${y+r} ${x-r*1.3} ${y-r*1.3} ${x} ${y-r*.75}Z`,c)+Q(`M${x} ${y-r*.7}q0-14 9-18`,'none','stroke="#5a3a1c" stroke-width="4"'));
+else if(s=='onion')o+=at([[68,122,34],[132,128,36],[102,92,32]],([x,y,r])=>solid(`M${x} ${y-r-16}Q${x+6} ${y-r} ${x+r} ${y}Q${x+r} ${y+r} ${x} ${y+r}Q${x-r} ${y+r} ${x-r} ${y}Q${x-6} ${y-r} ${x} ${y-r-16}Z`,c)+Q(`M${x} ${y-r}Q${x-r} ${y} ${x} ${y+r}M${x} ${y-r}Q${x+r} ${y} ${x} ${y+r}`,'none','stroke="#000" opacity=".18"'));
+else if(s=='long')o+=at([[72,-24],[104,-6],[134,14]],([x,a])=>`<g transform="rotate(${a+18} ${x} 105)">`+ball(x,106,19,66,c)+R(x-5,32,10,14,3,'#58762c')+'</g>');
+else if(s=='chili')o+=at([0,1,2,3,4,5,6],i=>`<g transform="rotate(${-60+i*20} 100 150)">`+solid(`M94 52Q116 90 103 148Q98 160 96 144Q102 96 88 58Z`,c,'cy')+R(87,44,8,14,3,'#4d6b25')+'</g>');
+else if(s=='carrot')o+=at([-28,0,28],a=>`<g transform="rotate(${a} 100 120)">`+Q('M100 52q-18-34-4-34q6 8 4 22q6-28 18-20q-4 14-18 32','#3f8f2f')+solid('M82 56Q100 44 118 56Q110 120 100 174Q90 120 82 56Z',c,'cy')+'</g>');
+else if(s=='ginger')o+=at([[78,122,38,24],[122,112,34,22],[104,142,40,22],[142,134,18,26],[64,96,16,24],[108,84,15,24]],([x,y,a,b])=>ball(x,y,a,b,c));
+else if(s=='pumpkin')o+=at([[58,36],[142,36],[78,38],[122,38],[100,36]],([x,r])=>ball(x,120,r,56,c))+R(93,50,14,22,4,'#5d6f2a');
+else if(s=='cauli'||s=='cabbage'){o+=at([-70,-35,35,70],a=>`<g transform="rotate(${a} 100 150)">`+ball(100,102,30,56,'#5f9a3c')+'</g>');
+ o+=s=='cauli'?at([[74,108],[126,108],[100,92],[86,132],[116,132],[100,115],[72,132],[128,132]],([x,y])=>ball(x,y,24,22,c)):ball(100,116,58,54,c)+Q('M100 66Q70 110 100 168M100 90Q134 108 150 130M98 110Q70 118 52 108','none','stroke="#eef7d8" stroke-width="2.5"')}
+else if(s=='leaf')o+=at([...Array(24).keys()],i=>{const x=52+(i*37)%96,y=48+(i*23)%76;return Q(`M100 170Q${(x+100)/2} 130 ${x} ${y}`,'none','stroke="#5c8a33" stroke-width="2"')+ball(x,y,15,11,c)})+R(82,146,36,11,3,'#c0392b');
+else if(s=='banana')o+=at([0,1,2,3],i=>`<g transform="translate(${i*5} ${i*17})">`+solid('M42 56Q58 128 152 108L160 96Q150 90 142 94Q84 108 56 52Z',c)+'</g>')+R(36,48,18,18,5,'#6b5a1f');
+else if(s=='grape')o+=Q('M100 52q-2-22 14-30','none','stroke="#6b4a22" stroke-width="5"')+at([[70,70],[100,66],[130,70],[56,94],[86,92],[116,94],[144,94],[70,118],[100,116],[130,118],[85,142],[115,142],[100,166]],([x,y])=>ball(x,y,18,18,c));
+else if(s=='pine')o+=at([-45,-22,0,22,45],a=>`<g transform="rotate(${a} 100 78)">`+Q('M91 78L100 16L109 78Z','#3f7d35')+'</g>')+ball(100,124,46,56,c)+Q('M62 94L132 172M58 126L108 178M80 74L146 146M138 94L68 172M142 126L92 178M120 74L54 146','none','stroke="#7a4f0c" stroke-width="2" opacity=".55"');
+else if(s=='fish')o+=at([[0,0],[1,52]],([i,d])=>`<g transform="translate(${i*8} ${d-24})">`+solid('M30 100Q70 60 134 92L172 70Q162 100 172 130L134 108Q70 140 30 100Z',c)+E(52,95,6,6,'#fff')+E(52,95,3,3,'#111')+Q('M70 82Q82 100 70 118','none','stroke="#000" opacity=".3" stroke-width="2"')+Q('M80 100H140','none','stroke="#fff" opacity=".6" stroke-width="2"')+'</g>');
+else if(s=='shrimp')o+=at([[0,0],[38,40],[-22,52]],([a,b])=>`<g transform="translate(${a} ${b-18})">`+Q('M62 104Q66 58 112 66Q142 76 130 108','none',`stroke="${c}" stroke-width="22" stroke-linecap="round"`)+Q('M62 104Q66 58 112 66Q142 76 130 108','none','stroke="#fff" stroke-width="22" stroke-dasharray="2 12" opacity=".55"')+Q('M62 100q-30 8-34 40M62 100q-18 20-12 42','none',`stroke="${c}" stroke-width="2"`)+'</g>');
+else if(s=='chicken')o+=E(100,152,80,24,'#dfe3e6')+ball(100,116,56,44,c)+ball(58,130,22,28,c,'transform="rotate(40 58 130)"')+ball(142,130,22,28,c,'transform="rotate(-40 142 130)"')+R(40,148,12,20,6,'#f4ead8')+R(148,148,12,20,6,'#f4ead8');
+else if(s=='meat')o+=E(100,140,82,36,'#dfe3e6')+at([[72,120],[122,114],[98,144],[136,142],[66,148],[98,96]],([x,y],i)=>solid(`M${x-26} ${y}Q${x-18} ${y-28} ${x+8} ${y-22}Q${x+30} ${y-8} ${x+20} ${y+14}Q${x-6} ${y+28} ${x-26} ${y}Z`,c)+Q(`M${x-14} ${y-6}q12-10 26 2`,'none','stroke="#f3d9d4" stroke-width="3"'));
+else if(s=='egg')o+=R(24,104,152,68,10,'#a99a86')+at([[54,92],[100,92],[146,92],[54,130],[100,130],[146,130]],([x,y])=>E(x,y+22,23,9,'#000','opacity=".18"')+ball(x,y,21,27,c));
+else if(s=='lip')o+=box(76,112,48,64,5,'#2b2b30')+box(80,90,40,24,2,'#d8b45a')+solid('M84 90V52L116 34V90Z',c,'cy')+label(p,124,66);
+else if(s=='nail')o+=box(84,30,32,70,5,'#222')+box(60,98,80,78,22,c)+label(p,116,70);
+else if(s=='pencil')o+=[78,122].map((x,i)=>`<g transform="rotate(${i?12:-12} ${x} 105)">`+box(x-10,48,20,128,6,c)+box(x-10,48,20,18,3,'#d8b45a')+Q(`M${x-10} 48L${x} 20L${x+10} 48Z`,'#c9a27a')+Q(`M${x-4} 32L${x} 20L${x+4} 32Z`,c)+'</g>').join('')+label(p,100,84);
+else if(s=='compact'||s=='palette'){o+=R(40,24,120,76,14,'#2b2b30')+R(52,34,96,56,8,'#b9c7d1')+R(40,98,120,78,14,'#34343a');
+o+=s=='compact'?ball(100,123,46,20,c):['#e8c1a8','#c98a6c',c,'#4a2f35'].map((k,i)=>R(48+i*27,106,23,30,4,k)).join('');o+=label(p,136,84)}
+else if(s=='perfume')o+=box(82,22,36,34,5,'#d8b45a')+box(91,54,18,16,2,'#bbb')+box(52,68,96,108,16,c)+label(p,102,78);
+else if(s=='bread')o+=solid('M40 84Q40 46 78 56Q100 40 122 56Q160 46 160 84Q160 96 150 100V166Q150 174 140 174H60Q50 174 50 166V100Q40 96 40 84Z',c)+label(p,108,80);
+return `<svg viewBox="0 0 200 200" role="img" aria-label="${p.n} ${p.u}" font-family="Hind Siliguri,sans-serif">${o}</svg>`}
+const pic=p=>`<img src="photos/${p.id}.jpg" data-id0="${p.id}" alt="${p.n} ${p.u}">`;
+document.addEventListener('error',e=>{const i=e.target;if(i.dataset&&i.dataset.id0)i.outerHTML=art(P.find(p=>p.id==i.dataset.id0))},true);
+
+const $=i=>document.getElementById(i),bn=n=>n.toLocaleString('bn-BD'),tk=n=>'৳'+bn(n);
+let cart={},cat='সব',view='cart';
+try{cart=JSON.parse(localStorage.getItem('soloana'))||{}}catch(e){}
+const byId=Object.fromEntries(P.map(p=>[p.id,p]));
+const items=()=>Object.entries(cart).filter(([i])=>byId[i]).map(([i,q])=>({...byId[i],q}));
+const ctl=id=>cart[id]?`<div class="qty"><button class="alt" data-d="-1" data-id="${id}" aria-label="কমান">−</button><strong>${bn(cart[id])}</strong><button data-d="1" data-id="${id}" aria-label="বাড়ান">+</button></div>`:`<button data-d="1" data-id="${id}">ব্যাগে নিন</button>`;
+const cards={};
+P.forEach(p=>{const el=document.createElement('article');el.className='p';el.innerHTML=`<button class="shot" data-view="${p.id}">${pic(p)}</button><div class="info"><b>${p.n}</b><span>${p.u}</span><div class="price">${tk(p.pr)}</div><div class="c"></div></div>`;cards[p.id]=el});
+function show(){const q=$('q').value.trim().toLowerCase(),s=+$('sort').value;
+let l=P.filter(p=>(q?(p.n+' '+p.e+' '+p.c).toLowerCase().includes(q):cat=='সব'||p.c==cat));
+if(s)l.sort((a,b)=>(a.pr-b.pr)*s);
+$('grid').replaceChildren(...l.map(p=>cards[p.id]));
+$('found').textContent=l.length?bn(l.length)+'টি পণ্য':'কিছু পাওয়া যায়নি। অন্য নামে খুঁজুন।'}
+function sync(){P.forEach(p=>cards[p.id].querySelector('.c').innerHTML=ctl(p.id));
+const it=items();$('cnt').textContent=bn(it.reduce((a,x)=>a+x.q,0));$('sum').textContent=tk(it.reduce((a,x)=>a+x.q*x.pr,0));
+try{localStorage.setItem('soloana',JSON.stringify(cart))}catch(e){}}
+function bag(){view='cart';const it=items(),sub=it.reduce((a,x)=>a+x.q*x.pr,0),fee=sub>=1500||!sub?0:60;
+$('dlg').innerHTML=`<div class="row"><h2 style="margin:0">আপনার ব্যাগ</h2><button class="alt" data-x>বন্ধ</button></div>`+(it.length?it.map(x=>`<div class="row"><div>${x.n}<br><small>${x.u} · ${tk(x.pr*x.q)}</small></div><div style="width:120px">${ctl(x.id)}</div></div>`).join('')+`<p>পণ্য ${tk(sub)} · ডেলিভারি ${tk(fee)} <small>(১৫০০ টাকার উপরে ফ্রি)</small><br><strong class="price">মোট ${tk(sub+fee)}</strong></p><form id="f"><input id="nm" required placeholder="নাম" aria-label="নাম"><input id="ph" required inputmode="tel" pattern="01[3-9][0-9]{8}" title="১১ সংখ্যার মোবাইল নম্বর, ইংরেজিতে" placeholder="মোবাইল (01XXXXXXXXX)" aria-label="মোবাইল"><input id="ad" required placeholder="ঠিকানা" aria-label="ঠিকানা"><select id="pay" aria-label="পেমেন্ট"><option>ক্যাশ অন ডেলিভারি</option><option>বিকাশ (ডেলিভারির সময়)</option></select><button>অর্ডার স্লিপ বানান</button></form>`:'<p>ব্যাগ খালি। পণ্যের নিচে “ব্যাগে নিন” চাপুন।</p>')}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.d){const id=b.dataset.id;cart[id]=(cart[id]||0)+ +b.dataset.d;if(cart[id]<1)delete cart[id];sync();if($('dlg').open&&view=='cart')bag();else if($('dlg').open)$('dc').innerHTML=ctl(id)}
+else if(b.dataset.view){const p=byId[b.dataset.view];view='item';$('dlg').innerHTML=`<div style="background:var(--shot);border-radius:10px">${pic(p)}</div><h2>${p.n}</h2><p>${p.c} · ${p.u}<br><strong class="price">${tk(p.pr)}</strong></p><div id="dc">${ctl(p.id)}</div><p><button class="alt" data-x>বন্ধ</button></p>`;$('dlg').showModal()}
+else if(b.id=='open'){bag();$('dlg').showModal()}
+else if('x'in b.dataset)$('dlg').close();
+else if(b.dataset.cat){cat=b.dataset.cat;$('q').value='';chips();show()}
+else if(b.id=='copy'){const t=$('slip');t.select();navigator.clipboard?.writeText(t.value).then(()=>b.textContent='কপি হয়েছে',()=>b.textContent='লেখা সিলেক্ট করা আছে, নিজে কপি করুন')}});
+document.addEventListener('submit',e=>{e.preventDefault();const it=items(),sub=it.reduce((a,x)=>a+x.q*x.pr,0),fee=sub>=1500?0:60;
+const t=`ষোলোআনা সুপার শপ - অর্ডার\nনাম: ${$('nm').value}\nমোবাইল: ${$('ph').value}\nঠিকানা: ${$('ad').value}\nপেমেন্ট: ${$('pay').value}\n\n`+it.map(x=>`${x.n} (${x.u}) × ${bn(x.q)} = ${tk(x.q*x.pr)}`).join('\n')+`\n\nডেলিভারি: ${tk(fee)}\nমোট: ${tk(sub+fee)}`;
+view='slip';$('dlg').innerHTML=`<h2>অর্ডার স্লিপ তৈরি</h2><p>অর্ডার এখনও পাঠানো হয়নি। কপি করে দোকানে পাঠান।</p><textarea id="slip" rows="12" readonly></textarea><p><button id="copy">কপি করুন</button> <button class="alt" data-x>বন্ধ</button></p>`;$('slip').value=t});
+function chips(){$('chips').innerHTML=['সব',...cats].map(c=>`<button data-cat="${c}" aria-pressed="${c==cat}">${c}</button>`).join('')}
+$('q').oninput=show;$('sort').onchange=show;
+chips();sync();show();
+</script>
